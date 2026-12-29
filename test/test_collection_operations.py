@@ -26,9 +26,9 @@ LIBRARY_BOOK = BinaryAssociation("Library_Book", ends={END_LIBRARY, END_BOOKS})
 MODEL = DomainModel("Libraries", types={LIBRARY, BOOK}, associations={LIBRARY_BOOK})
 
 
-def _evaluate(expression, book_pages):
+def _evaluate(expression, book_pages, library_name="City"):
     lib = Object("lib", LIBRARY, slots=[
-        AttributeLink(attribute=NAME, value=DataValue(classifier=StringType, value="City")),
+        AttributeLink(attribute=NAME, value=DataValue(classifier=StringType, value=library_name)),
     ])
     books = []
     for i, pages in enumerate(book_pages):
@@ -55,6 +55,17 @@ def _evaluate(expression, book_pages):
 ])
 def test_collection_operations(expression, book_pages, expected):
     assert _evaluate(expression, book_pages) is expected
+
+
+@pytest.mark.parametrize(("name", "condition", "expected"), [
+    ("hello", "self.name->size() > 5", False),
+    ("hello", "self.name.size() = 5", True),
+    ("", "self.name->size() = 0", True),
+    ('"hello"', "self.name->size() = 7", True),
+    ("hello", "self.name = 'hello'", True),
+])
+def test_string_attribute_operations(name, condition, expected):
+    assert _evaluate(f"context Library inv: {condition}", [], library_name=name) is expected
 
 
 @pytest.mark.skipif(not hasattr(BOCLParser, "ArrowNotEmptyContext"),

@@ -60,10 +60,10 @@ class Evaluator:
     # ------------------------------------------------------------------
     # Value retrieval from objects
     # ------------------------------------------------------------------
-    def get_value(self, name, obj):
+    def get_value(self, name, obj, *, quote_strings=True):
         for slot in obj.slots:
             if name == slot.attribute.name:
-                if slot.attribute.type.name == 'str':
+                if quote_strings and slot.attribute.type.name == 'str':
                     return '"' + slot.value.value + '"'
                 if slot.attribute.type.name == 'date':
                     d = slot.value.value
@@ -335,7 +335,8 @@ class Evaluator:
             if isinstance(result, list):
                 logical_exp[0] += str(len(result))
             elif result is not None:
-                value = self.get_value(source.name, result)
+                # The quotes used to build a Python expression are not part of the OCL value.
+                value = self.get_value(source.name, result, quote_strings=False)
                 logical_exp[0] += str(len(value))
             else:
                 logical_exp[0] += "0"
